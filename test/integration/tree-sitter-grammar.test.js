@@ -1,8 +1,10 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 const { Point } = require("lumine");
 const fs = require("fs");
 const path = require("path");
 
-const highlightsPath = path.join(__dirname, "..", "grammars", "cython-highlights.scm");
+const highlightsPath = path.join(__dirname, "../..", "grammars", "cython-highlights.scm");
 
 // Asserts the scopes the grammar actually produces, using the fixture beside
 // this file. `runGrammarTests` reads `<- scope` and `^ scope` assertions out of
@@ -29,15 +31,16 @@ describe("Cython Tree-sitter grammar", () => {
   }
 
   it("tokenizes the fixture", async () => {
-    await runGrammarTests(path.join(__dirname, "fixtures", "sample.pyx"), /#/);
+    await runGrammarTests(path.join(__dirname, "../../spec/fixtures", "sample.pyx"), /#/);
   });
 
   it("scopes punctuation with leaf-rooted context checks", async () => {
     const querySource = fs.readFileSync(highlightsPath, "utf8");
-    expect(querySource).not.toMatch(
+    assert.doesNotMatch(
+      querySource,
       /\((?:argument_list|c_parameters|dictionary|list|parameters|subscript)\s*\n\s*"/,
     );
-    expect(querySource).toContain('(#is? test.childOfType "list list_comprehension subscript")');
+    assert.ok(querySource.includes('(#is? test.childOfType "list list_comprehension subscript")'));
 
     editor = await lumine.workspace.open("punctuation.pyx");
     editor.setText(`cdef int add(int left, int right):
@@ -51,23 +54,23 @@ describe("Cython Tree-sitter grammar", () => {
       return editor.scopeDescriptorForBufferPosition([row, column]).getScopesArray();
     };
 
-    expect(scopesAt(0, "(")).toContain(
-      "punctuation.definition.parameters.begin.bracket.round.cython",
+    assert.ok(
+      scopesAt(0, "(").includes("punctuation.definition.parameters.begin.bracket.round.cython"),
     );
-    expect(scopesAt(0, ")")).toContain(
-      "punctuation.definition.parameters.end.bracket.round.cython",
+    assert.ok(
+      scopesAt(0, ")").includes("punctuation.definition.parameters.end.bracket.round.cython"),
     );
-    expect(scopesAt(1, "(")).toContain(
-      "punctuation.definition.arguments.begin.bracket.round.cython",
+    assert.ok(
+      scopesAt(1, "(").includes("punctuation.definition.arguments.begin.bracket.round.cython"),
     );
-    expect(scopesAt(1, "[", 0)).toContain(
-      "punctuation.definition.list.begin.bracket.square.cython",
+    assert.ok(
+      scopesAt(1, "[", 0).includes("punctuation.definition.list.begin.bracket.square.cython"),
     );
-    expect(scopesAt(1, "{")).toContain(
-      "punctuation.definition.dictionary.begin.bracket.curly.cython",
+    assert.ok(
+      scopesAt(1, "{").includes("punctuation.definition.dictionary.begin.bracket.curly.cython"),
     );
-    expect(scopesAt(1, "[", 1)).toContain(
-      "punctuation.definition.list.begin.bracket.square.cython",
+    assert.ok(
+      scopesAt(1, "[", 1).includes("punctuation.definition.list.begin.bracket.square.cython"),
     );
   });
 
@@ -81,15 +84,15 @@ describe("Cython Tree-sitter grammar", () => {
     );
     await editor.getBuffer().getLanguageMode().ready;
 
-    expect((await highlightCaptures()).length).toBeLessThanOrEqual(24000);
-    expect(
+    assert.ok((await highlightCaptures()).length <= 24000);
+    assert.ok(
       (
         await highlightCaptures({
           startPosition: new Point(400, 0),
           endPosition: new Point(406, 0),
         })
-      ).length,
-    ).toBeLessThanOrEqual(145);
+      ).length <= 145,
+    );
   });
 
   it("keeps tile query work bounded inside a large list parent", async () => {
@@ -105,6 +108,6 @@ describe("Cython Tree-sitter grammar", () => {
       endPosition: new Point(3006, 0),
     };
 
-    expect((await highlightCaptures(options)).length).toBeLessThanOrEqual(100);
+    assert.ok((await highlightCaptures(options)).length <= 100);
   });
 });

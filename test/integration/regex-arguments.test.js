@@ -1,3 +1,5 @@
+const { describe, beforeEach, afterEach, it } = require("node:test");
+const assert = require("node:assert/strict");
 describe("Cython regex argument semantics", () => {
   let editor;
   beforeEach(async () => {
@@ -33,7 +35,7 @@ describe("Cython regex argument semantics", () => {
       await editor.languageMode.atTransactionEnd();
       const point = editor.getBuffer().positionForCharacterIndex(source.indexOf("+"));
       const scopes = editor.scopeDescriptorForBufferPosition(point).getScopesArray();
-      expect(scopes.includes("keyword.operator.quantifier.regexp")).toBe(injected);
+      assert.equal(scopes.includes("keyword.operator.quantifier.regexp"), injected);
     });
   }
 });
