@@ -1,17 +1,13 @@
-const { describe, beforeEach, afterEach, it } = require("node:test");
+const { describe, beforeEach, it } = require("node:test");
 const assert = require("node:assert/strict");
 describe("Conservative cython indentation", () => {
   let editor;
 
-  beforeEach(async () => {
-    await lumine.packages.activatePackage("language-cython");
-    editor = await lumine.workspace.open();
-    editor.setGrammar(lumine.grammars.grammarForScopeName("source.cython"));
+  beforeEach(async (t) => {
+    editor = await globalThis.grammarFixtures.open(t, "language-cython", "source.cython");
     editor.update({ tabLength: 4, softTabs: true });
     await editor.whenGrammarSettled();
   });
-
-  afterEach(() => editor?.destroy());
 
   for (const [name, source, row, columns] of [
     ["a commented extern header", 'cdef extern from "header.h": # comment\n    pass', 0, 4],
